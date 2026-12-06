@@ -1,47 +1,33 @@
-# LIANG LIVE — Interactive Digital Studio
+# LIANG LIVE — Independent Software Studio
 
-> Generative visuals, tactile interfaces, and AI-native digital craft.
+> Small native software, built to feel effortless.
 
-**Live Site:** [https://lianglive.com](https://lianglive.com)
+**Live Site:** [https://lianglive.com](https://lianglive.com)  
+**Flagship Product:** [VoxTap (`lianglive.com/voxtap/`)](https://lianglive.com/voxtap/)
 
-A zero-dependency interactive web experience built with vanilla JavaScript, HTML5 Canvas 2D, and CSS. Designed as a continuous, tactile three-chapter journey instead of static slide decks.
+Official website for **LIANG LIVE**, an independent software studio building ultra-light native desktop tools and AI-native utilities — zero bloated runtimes, local-first privacy, and MIT open source by default.
 
 ## Highlights
 
-- **Zero Dependencies** — Pure HTML, CSS, and ~1,650 lines of modular vanilla JavaScript with no frameworks or bundlers.
-- **Continuous Analog Scroll Camera** — Smoothly damped scroll space (`0.00 → 2.00`) blending layered depth-of-field environment plates and foreground procedural rendering without abrupt slide snapping.
-- **Three Real-Time Interactive Chapters**:
-  1. **01 · Canopy (`The Living Bough`)** — Deterministic procedural woodland branches (`Mulberry32` PRNG) with cursor-proximity flora blooming (moss, grass, ferns, and multi-style wildflowers), drifting sunlit spores, and shedding petals.
-  2. **02 · Archive (`Illustrated Folios`)** — Wind-drifted interactive manuscript sheets projected in pseudo-3D space that align on attention and open into an illustrated folio reader modal.
-  3. **03 · Sanctuary (`Koi & Lotus Pond`)** — Real-time articulated koi swimming physics, interactive water ripples, and a frosted-glass studio contact card.
-- **High-DPI & Tactile Polish** — Retina-aware canvas scaling (capped at `2x` DPR for 60 fps stability), custom dual-layer cursor feedback on pointer devices, and automatic touch fallback.
+- **Single-File & Zero-Dependency** — Pure static HTML, CSS, and minimal vanilla JavaScript with zero external images, zero heavy canvas loops, and instant first paint.
+- **Unified Studio & Product System** — Shared pure-white editorial design language across `lianglive.com` and `lianglive.com/voxtap/`, with built-in Chinese / English (`中文 / EN`) switching.
+- **Flagship Showcase** — Direct entry to [VoxTap](https://github.com/lianglive/voxtap), an under-1 MB native select-to-speak & streaming TTS app for macOS and Windows.
 
 ## Project Structure
 
 ```text
 .
-├── index.html       # Semantic layout, chapter navigation, and folio reader modal
-├── styles.css       # Layered depth-of-field backdrop, glassmorphism, custom cursor
-├── app.js           # Procedural Canvas 2D engine (branches, flora, folios, koi pond)
-├── bg-forest.jpg    # Chapter I atmospheric environment plate
-├── bg-archive.jpg   # Chapter II atmospheric environment plate
-├── bg-pond.jpg      # Chapter III atmospheric environment plate
-└── CNAME            # Custom domain configuration (lianglive.com)
+├── index.html          # LIANG LIVE studio homepage (single self-contained file)
+├── voxtap/
+│   └── index.html      # VoxTap product page
+├── CNAME               # Custom domain configuration (lianglive.com)
+└── LICENSE             # MIT License
 ```
-
-## Run Locally
-
-No build step required — serve the directory with any static HTTP server:
-
-```bash
-python3 -m http.server 8080
-```
-
-Then open [http://localhost:8080](http://localhost:8080).
 
 ## Contact
 
 - Website: [https://lianglive.com](https://lianglive.com)
+- GitHub: [@lianglive](https://github.com/lianglive)
 - X (Twitter): [@fuluncode](https://x.com/fuluncode)
 - Email: `bu@lianglive.com`
 

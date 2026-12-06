@@ -3,95 +3,532 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>VoxTap — Select Text, Tap a Key, Hear It Instantly</title>
-<meta name="description" content="VoxTap is a tiny (< 1 MB), zero-dependency open-source macOS menu-bar reader supporting xAI Grok TTS, OpenAI, Google Gemini, MiniMax, Volcengine Doubao, and offline system voices." />
+<title>VoxTap — Select Text. Tap Once. Hear It Instantly.</title>
+<meta name="description" content="VoxTap is an open-source, under 1 MB native desktop reader for macOS and Windows. Select any text, tap once, and hear instant streaming speech with live 1.00x-2.00x pitch-true speed control." />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='%230E1210' stroke='%23232B27' stroke-width='2'/%3E%3Crect x='13' y='25' width='5' height='14' rx='2.5' fill='%23F3F5F4' fill-opacity='.45'/%3E%3Crect x='21.5' y='19' width='5' height='26' rx='2.5' fill='%23F3F5F4' fill-opacity='.9'/%3E%3Crect x='30' y='13' width='5' height='38' rx='2.5' fill='%232EB88A'/%3E%3Crect x='38.5' y='19' width='5' height='26' rx='2.5' fill='%23F3F5F4' fill-opacity='.9'/%3E%3Crect x='47' y='25' width='5' height='14' rx='2.5' fill='%23F3F5F4' fill-opacity='.45'/%3E%3C/svg%3E" />
 <style>
+:root{
+  --bg:#0B0D0C;
+  --surface:#111513;
+  --surface-2:#161B18;
+  --border:#1F2622;
+  --border-hover:#313C36;
+  --text:#F3F5F4;
+  --muted:#8E9893;
+  --dim:#5D6762;
+  --accent:#2EB88A;
+  --accent-hover:#36C696;
+  --accent-ink:#07120D;
+  --accent-soft:rgba(46,184,138,.12);
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","PingFang SC","Microsoft YaHei UI",sans-serif;
+}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC",sans-serif;color:#eef1f5;background:radial-gradient(1200px 700px at 20% 0%,#1f2d47,transparent),radial-gradient(900px 600px at 90% 100%,#2b1f3d,transparent),#0b0d12;display:flex;justify-content:center;padding:56px 20px 72px}
-main{max-width:780px;width:100%}
-.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;font-size:13px;color:#8e99ab}
-.topbar a{color:#9db4d6;text-decoration:none}
-.topbar a:hover{text-decoration:underline}
-.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;color:#cfe2ff;background:rgba(10,132,255,.16);border:1px solid rgba(10,132,255,.32);margin-bottom:14px}
-h1{font-size:56px;letter-spacing:-1.8px;margin:0;line-height:1.05}
-.tag{font-size:21px;color:#cfd6e2;margin:14px 0 0;line-height:1.5}
-.sub{font-size:15px;color:#8e99ab;margin:8px 0 0;line-height:1.6}
-.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-a.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border-radius:14px;text-decoration:none;font-weight:600;font-size:15px;color:#fff;background:#0a84ff;transition:transform .15s,background .15s}
-a.btn:hover{background:#2192ff;transform:translateY(-1px)}
-a.btn.ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
-a.btn.ghost:hover{background:rgba(255,255,255,.14)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:24px}
-.stat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px 18px}
-.stat b{display:block;font-size:18px;color:#fff;margin-bottom:4px}
-.stat span{font-size:13px;color:#9aa5b8;line-height:1.5}
-.card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-radius:20px;padding:24px 28px;margin-top:18px}
-h2{margin:0 0 12px;font-size:19px;letter-spacing:-.2px}
-ol,ul{margin:0;padding-left:20px;line-height:1.85;color:#cfd6e2;font-size:15px}
-li strong{color:#fff}
-code{background:rgba(255,255,255,.1);padding:2px 7px;border-radius:6px;font-size:13px;color:#e5eefc}
-.zh{color:#8e99ab;font-size:13.5px}
-footer{margin-top:38px;text-align:center;color:#7d8798;font-size:13px;line-height:1.8}
-footer a{color:#9db4d6;text-decoration:none}
-footer a:hover{text-decoration:underline}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration:none}
+
+/* Navigation */
+.nav-wrap{position:sticky;top:0;z-index:20;background:rgba(11,13,12,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.nav{max-width:920px;margin:0 auto;height:56px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.nav-left{display:flex;align-items:center;gap:14px;font-size:13px}
+.back-link{color:var(--muted);transition:color .15s}
+.back-link:hover{color:var(--text)}
+.sep{color:var(--border-hover)}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:600;letter-spacing:-.01em;color:var(--text)}
+.nav-right{display:flex;align-items:center;gap:12px;font-size:13px}
+.nav-link{color:var(--muted);transition:color .15s}
+.nav-link:hover{color:var(--text)}
+.ver-tag{font-family:var(--mono);font-size:11.5px;color:var(--muted);padding:3px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface)}
+.lang-switch{display:inline-flex;border:1px solid var(--border);border-radius:7px;background:var(--surface);padding:2px}
+.lang-switch button{appearance:none;border:0;background:transparent;color:var(--muted);font-family:var(--sans);font-size:12px;font-weight:500;padding:4px 9px;border-radius:5px;cursor:pointer;transition:background .15s,color .15s}
+.lang-switch button.active{background:var(--surface-2);color:var(--text)}
+
+/* Layout */
+main{max-width:920px;margin:0 auto;padding:72px 24px 88px}
+.hero{max-width:680px}
+.hero-head{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+.app-icon{width:52px;height:52px;flex:none;display:block}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.eyebrow span{color:var(--accent)}
+h1{margin:0;font-size:clamp(36px,5.2vw,52px);line-height:1.08;letter-spacing:-.035em;font-weight:650;color:var(--text)}
+.lead{margin:18px 0 0;font-size:17px;line-height:1.65;color:var(--muted);max-width:600px}
+
+/* Download CTA */
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:9px;height:42px;padding:0 18px;border-radius:9px;font-size:14px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.btn:hover{background:var(--surface-2);border-color:var(--border-hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn-sub{font-family:var(--mono);font-size:11.5px;font-weight:500;opacity:.72}
+.meta-line{margin:14px 0 0;font-family:var(--mono);font-size:12px;color:var(--dim);display:flex;flex-wrap:wrap;gap:8px 16px}
+
+/* Product Showcase Frame */
+.showcase{margin-top:52px;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.showcase-bar{height:38px;padding:0 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.dots{display:flex;gap:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--border-hover);display:block}
+.showcase-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:0}
+.pane{padding:28px}
+.pane + .pane{border-left:1px solid var(--border)}
+.pane-kicker{font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
+.flow-list{display:flex;flex-direction:column;gap:12px}
+.flow-step{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--bg)}
+.flow-num{font-family:var(--mono);font-size:11.5px;color:var(--accent);padding-top:2px;flex:none}
+.flow-step b{display:block;font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px}
+.flow-step span{font-size:13px;color:var(--muted);line-height:1.5}
+.kbd{font-family:var(--mono);font-size:11.5px;padding:1px 6px;border:1px solid var(--border-hover);border-radius:5px;background:var(--surface-2);color:var(--text)}
+
+/* Architectural Mini Popover Preview */
+.mock-panel{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:14px;display:flex;flex-direction:column;gap:10px}
+.mock-head{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600}
+.mock-pill{font-size:11.5px;color:var(--text);padding:3px 10px;border:1px solid var(--border-hover);border-radius:6px;background:var(--surface-2)}
+.mock-card{border:1px solid var(--border);border-radius:9px;background:var(--surface);padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.mock-row{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--muted);padding:3px 2px}
+.mock-row.active{color:var(--text);font-weight:500}
+.radio{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--dim);display:inline-block;margin-right:8px;vertical-align:-1px}
+.mock-row.active .radio{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 2.5px var(--surface)}
+.speed-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;margin-bottom:8px}
+.speed-val{font-family:var(--mono);font-weight:600;color:var(--accent)}
+.speed-track{position:relative;height:14px;border-radius:999px;background:#1A201D;border:1px solid var(--border);overflow:hidden}
+.speed-fill{width:65%;height:100%;background:var(--accent);border-radius:999px;display:flex;align-items:center;justify-content:space-around;padding:0 14px 0 8px;color:rgba(7,18,13,.65);font-size:10px;font-weight:700}
+.speed-thumb{position:absolute;top:50%;left:65%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:#F3F5F4;border:1px solid rgba(0,0,0,.25)}
+
+/* Sections */
+section{margin-top:64px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.sec-head h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.02em}
+.sec-head span{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+
+/* 3-Column Feature Grid */
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tile{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:20px}
+.tile-idx{font-family:var(--mono);font-size:11px;color:var(--accent);margin-bottom:10px}
+.tile h3{margin:0 0 8px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.tile p{margin:0;font-size:13.5px;line-height:1.6;color:var(--muted)}
+
+/* Engine Spec Table */
+.spec-table{border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden}
+.spec-row{display:grid;grid-template-columns:220px 1fr auto;align-items:center;gap:16px;padding:14px 18px;border-bottom:1px solid var(--border);font-size:13.5px}
+.spec-row:last-child{border-bottom:0}
+.spec-name{font-weight:600;color:var(--text)}
+.spec-desc{color:var(--muted);line-height:1.5}
+.spec-tag{font-family:var(--mono);font-size:11px;color:var(--dim);padding:3px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);white-space:nowrap}
+
+/* Install Tabs */
+.tabs{display:inline-flex;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:3px;margin-bottom:16px}
+.tabs button{appearance:none;border:0;background:transparent;color:var(--muted);font-family:var(--sans);font-size:13px;font-weight:500;padding:6px 14px;border-radius:6px;cursor:pointer}
+.tabs button.active{background:var(--surface-2);color:var(--text)}
+.install-card{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:22px 24px}
+.install-card ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.65;color:var(--muted)}
+.install-card li strong{color:var(--text);font-weight:600}
+.cmd-box{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border:1px solid var(--border);border-radius:8px;background:var(--bg);font-family:var(--mono);font-size:12.5px;color:var(--text);overflow-x:auto}
+.copy-btn{appearance:none;border:1px solid var(--border-hover);background:var(--surface);color:var(--muted);font-family:var(--mono);font-size:11.5px;padding:4px 10px;border-radius:6px;cursor:pointer;flex:none;transition:color .15s,border-color .15s}
+.copy-btn:hover{color:var(--text);border-color:var(--accent)}
+
+/* Footer */
+footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;font-size:12.5px;color:var(--dim)}
+.foot-links{display:flex;gap:18px}
+.foot-links a:hover{color:var(--text)}
+
+@media (max-width:780px){
+  main{padding:48px 18px 64px}
+  .showcase-grid{grid-template-columns:1fr}
+  .pane + .pane{border-left:0;border-top:1px solid var(--border)}
+  .bento{grid-template-columns:1fr}
+  .spec-row{grid-template-columns:1fr;gap:6px}
+  .spec-tag{justify-self:start}
+}
 </style>
 </head>
 <body>
+<div class="nav-wrap">
+  <nav class="nav">
+    <div class="nav-left">
+      <a class="back-link" href="/">← LIANG LIVE</a>
+      <span class="sep">/</span>
+      <span class="brand">
+        <svg width="18" height="18" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="14" fill="#121614" stroke="#26302B" stroke-width="2.5"/>
+          <rect x="13" y="25" width="5" height="14" rx="2.5" fill="#F3F5F4" fill-opacity=".45"/>
+          <rect x="21.5" y="19" width="5" height="26" rx="2.5" fill="#F3F5F4" fill-opacity=".9"/>
+          <rect x="30" y="13" width="5" height="38" rx="2.5" fill="#2EB88A"/>
+          <rect x="38.5" y="19" width="5" height="26" rx="2.5" fill="#F3F5F4" fill-opacity=".9"/>
+          <rect x="47" y="25" width="5" height="14" rx="2.5" fill="#F3F5F4" fill-opacity=".45"/>
+        </svg>
+        VoxTap
+      </span>
+    </div>
+    <div class="nav-right">
+      <span class="ver-tag">v1.1.0</span>
+      <a class="nav-link" href="https://github.com/lianglive/voxtap" target="_blank" rel="noopener">GitHub ↗</a>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button id="lang-en" type="button">EN</button>
+        <button id="lang-zh" type="button">中文</button>
+      </div>
+    </div>
+  </nav>
+</div>
+
 <main>
-  <div class="topbar">
-    <a href="/">← LIANG LIVE</a>
-    <span>MIT Open Source · v1.0.1</span>
-  </div>
-  <div class="badge">macOS 13+ Universal · Native Swift + CoreAudio</div>
-  <h1>VoxTap</h1>
-  <p class="tag">Select any text, tap a modifier key, hear it stream instantly.</p>
-  <p class="sub">选中任意文字，轻点一下触发键，立刻流式朗读。&lt; 1 MB native menu-bar app with zero dependencies.</p>
+  <header class="hero">
+    <div class="hero-head">
+      <svg class="app-icon" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" fill="#111614" stroke="#26302B" stroke-width="1.5"/>
+        <rect x="13" y="25" width="5" height="14" rx="2.5" fill="#F3F5F4" fill-opacity=".46"/>
+        <rect x="21.5" y="19" width="5" height="26" rx="2.5" fill="#F3F5F4" fill-opacity=".92"/>
+        <rect x="30" y="13" width="5" height="38" rx="2.5" fill="#2EB88A"/>
+        <rect x="38.5" y="19" width="5" height="26" rx="2.5" fill="#F3F5F4" fill-opacity=".92"/>
+        <rect x="47" y="25" width="5" height="14" rx="2.5" fill="#F3F5F4" fill-opacity=".46"/>
+      </svg>
+      <div class="eyebrow"><span>MIT OPEN SOURCE</span> · MACOS &amp; WINDOWS · UNDER 1 MB</div>
+    </div>
+    <h1 data-i18n="hero_title">Select text. Tap once. Hear it instantly.</h1>
+    <p class="lead" data-i18n="hero_lead">A minimalist native desktop reader built in pure Swift on macOS and pure Win32 C++ on Windows. Bring your own API key or run completely offline with zero Electron and zero telemetry.</p>
 
-  <div class="btns">
-    <a class="btn" href="https://github.com/lianglive/voxtap/releases/download/v1.0.1/VoxTap-macOS-v1.0.1.zip">Download macOS v1.0.1 (.zip)</a>
-    <a class="btn ghost" href="https://github.com/lianglive/voxtap">View on GitHub ↗</a>
+    <div class="cta-row" id="cta-row">
+      <a id="dl-mac" class="btn primary" href="https://github.com/lianglive/voxtap/releases/download/v1.1.0/VoxTap-macOS-v1.1.0.zip">
+        <span data-i18n="dl_mac">Download for macOS</span>
+        <span class="btn-sub">Universal · .zip</span>
+      </a>
+      <a id="dl-win" class="btn" href="https://github.com/lianglive/voxtap/releases/download/v1.1.0/VoxTap-Windows-v1.1.0.zip">
+        <span data-i18n="dl_win">Download for Windows</span>
+        <span class="btn-sub">x64 · .zip</span>
+      </a>
+      <a class="btn" href="https://github.com/lianglive/voxtap" target="_blank" rel="noopener">
+        <span data-i18n="view_src">Source Code ↗</span>
+      </a>
+    </div>
+
+    <div class="meta-line">
+      <span>macOS 13+ (Apple Silicon &amp; Intel)</span>
+      <span>Windows 10 / 11 (64-bit)</span>
+      <span data-i18n="meta_langs">10 UI Languages · Follow System</span>
+    </div>
+  </header>
+
+  <div class="showcase">
+    <div class="showcase-bar">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <span>STUDIO EMERALD · NATIVE MENU BAR / TRAY</span>
+    </div>
+    <div class="showcase-grid">
+      <div class="pane">
+        <div class="pane-kicker" data-i18n="flow_kicker">Workflow</div>
+        <div class="flow-list">
+          <div class="flow-step">
+            <span class="flow-num">01</span>
+            <div>
+              <b data-i18n="step1_t">Highlight any text</b>
+              <span data-i18n="step1_d">Works across browsers, editors, PDFs, and terminals. Or press Ctrl/⌘C and tap within 8 seconds.</span>
+            </div>
+          </div>
+          <div class="flow-step">
+            <span class="flow-num">02</span>
+            <div>
+              <b data-i18n="step2_t">Tap your trigger key once</b>
+              <span data-i18n="step2_d">Default Control tap, or set any single modifier, F1-F19, or shortcut with built-in conflict checks.</span>
+            </div>
+          </div>
+          <div class="flow-step">
+            <span class="flow-num">03</span>
+            <div>
+              <b data-i18n="step3_t">Adjust speed live, tap again to stop</b>
+              <span data-i18n="step3_d">Pitch-preserving 1.00× to 2.00× playback in 0.01 increments without restarting the sentence.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane">
+        <div class="pane-kicker" data-i18n="ui_kicker">Interface</div>
+        <div class="mock-panel">
+          <div class="mock-head">
+            <span>VoxTap</span>
+            <span class="mock-pill" data-i18n="mock_test">Test</span>
+          </div>
+          <div class="mock-card">
+            <div class="mock-row"><span><i class="radio"></i><span data-i18n="mock_sys">System Voice (Offline)</span></span></div>
+            <div class="mock-row active"><span><i class="radio"></i>Gemini 3.8 Flash</span><span style="color:var(--dim)">24kHz</span></div>
+            <div class="mock-row"><span><i class="radio"></i>Grok (xAI) · Eve</span></div>
+            <div class="mock-row"><span><i class="radio"></i>OpenAI / Localhost</span></div>
+          </div>
+          <div class="mock-card">
+            <div class="mock-row">
+              <span data-i18n="mock_key">Trigger Key</span>
+              <span class="kbd">Control ⌃</span>
+            </div>
+          </div>
+          <div class="mock-card">
+            <div class="speed-head">
+              <span data-i18n="mock_speed">Reading Speed</span>
+              <span class="speed-val">1.65×</span>
+            </div>
+            <div class="speed-track">
+              <div class="speed-fill"><span>♪</span><span>♫</span><span>♬</span></div>
+              <div class="speed-thumb"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="grid">
-    <div class="stat"><b>&lt; 1 MB Native</b><span>Pure Swift + CoreAudio. Zero Electron, Apple Silicon &amp; Intel universal.</span></div>
-    <div class="stat"><b>1.00× – 2.00× Live</b><span>Real-time pitch-preserving speed control in 0.01 steps mid-playback.</span></div>
-    <div class="stat"><b>Local-Only Keys</b><span>API keys stay in <code>config.json</code> (0600). Direct-to-provider streaming.</span></div>
-  </div>
+  <section>
+    <div class="sec-head">
+      <h2 data-i18n="craft_title">Engineered for Zero Friction</h2>
+      <span>ARCHITECTURE</span>
+    </div>
+    <div class="bento">
+      <div class="tile">
+        <div class="tile-idx">01</div>
+        <h3 data-i18n="f1_t">Under 1 MB Native</h3>
+        <p data-i18n="f1_d">Zero Electron, zero runtime downloads, zero third-party packages. Pure Swift + CoreAudio on macOS; pure Win32 C++ + WaveOut on Windows.</p>
+      </div>
+      <div class="tile">
+        <div class="tile-idx">02</div>
+        <h3 data-i18n="f2_t">Unified Shortcut &amp; Relay</h3>
+        <p data-i18n="f2_d">Click one box to bind a single modifier tap or multi-key shortcut with system conflict detection, plus 8-second clipboard relay for terminals.</p>
+      </div>
+      <div class="tile">
+        <div class="tile-idx">03</div>
+        <h3 data-i18n="f3_t">Local-Only Privacy</h3>
+        <p data-i18n="f3_d">API keys stay strictly on your machine. Audio streams directly from your chosen provider with zero proxy server, accounts, or analytics.</p>
+      </div>
+    </div>
+  </section>
 
-  <div class="card">
-    <h2>How It Works · 三步使用</h2>
-    <ol>
-      <li><strong>Highlight any text</strong> in any macOS app <span class="zh">· 在任意应用选中文字</span></li>
-      <li><strong>Tap your modifier key</strong> (default <code>Control</code>, customizable) <span class="zh">· 轻点触发键</span></li>
-      <li><strong>Listen immediately</strong> with streaming audio &amp; live speed control <span class="zh">· 立刻流式朗读，再点停止</span></li>
-    </ol>
-  </div>
+  <section>
+    <div class="sec-head">
+      <h2 data-i18n="eng_title">7 Built-in Voice Engines</h2>
+      <span>STREAMING 24KHZ PCM</span>
+    </div>
+    <div class="spec-table">
+      <div class="spec-row">
+        <div class="spec-name">Grok (xAI) TTS</div>
+        <div class="spec-desc" data-i18n="e_xai">Official /v1/tts 24kHz PCM streaming with Eve, Ara, Rex, Sal, Leo, auto language detection, and custom voice IDs.</div>
+        <div class="spec-tag">xAI API</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-name" data-i18n="e_oai_n">OpenAI-Compatible &amp; Local</div>
+        <div class="spec-desc" data-i18n="e_oai">OpenAI (gpt-4o-mini-tts, tts-1), SiliconFlow, and localhost Kokoro / Edge-TTS with one-click voice &amp; model probing.</div>
+        <div class="spec-tag">Cloud / Local</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-name">Google Gemini TTS</div>
+        <div class="spec-desc" data-i18n="e_gem">Streaming gemini-3.8-flash-lite-tts &amp; gemini-3.8-flash-tts over /v1beta/interactions with all 30 official voices.</div>
+        <div class="spec-tag">30 Voices</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-name" data-i18n="e_volc_n">Volcengine Doubao</div>
+        <div class="spec-desc" data-i18n="e_volc">Dedicated Seed-TTS 3.0 (69 voices) and 2.0 (473 voices) streaming protocols with custom cloned voice ID support.</div>
+        <div class="spec-tag">3.0 &amp; 2.0</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-name">MiniMax Speech</div>
+        <div class="spec-desc" data-i18n="e_mm">speech-2.8-hd and turbo streaming on both Global (minimax.io) and CN (minimaxi.com) endpoints with 327 voices.</div>
+        <div class="spec-tag">327 Voices</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-name" data-i18n="e_cli_n">Custom Command Pipe</div>
+        <div class="spec-desc" data-i18n="e_cli">Pipe UTF-8 stdin to any local script or model returning 24kHz 16-bit mono PCM or WAV on stdout.</div>
+        <div class="spec-tag">stdin → PCM</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-name" data-i18n="e_sys_n">System Voices (Offline)</div>
+        <div class="spec-desc" data-i18n="e_sys">Free, instant, zero-setup offline playback using native macOS AVSpeechSynthesizer (10-language auto-detect) or Windows SAPI.</div>
+        <div class="spec-tag">Offline Free</div>
+      </div>
+    </div>
+  </section>
 
-  <div class="card">
-    <h2>6-in-1 Streaming Voice Engines · 支持引擎</h2>
-    <ul>
-      <li><strong>Grok (xAI) TTS</strong> — Official <code>/v1/tts</code> 24kHz PCM streaming (Eve, Ara, Rex, Sal, Leo + custom voice IDs)</li>
-      <li><strong>OpenAI-Compatible</strong> — OpenAI, SiliconFlow, and local servers (<code>Kokoro</code> / <code>Edge-TTS</code>) with auto voice discovery</li>
-      <li><strong>Google Gemini TTS</strong> — Streaming <code>gemini-3.8-flash-lite-tts</code> &amp; 30 official voices</li>
-      <li><strong>Volcengine Doubao Speech</strong> — Full <code>3.0</code> (69 voices) &amp; <code>2.0</code> (473 voices) catalogs</li>
-      <li><strong>MiniMax Speech</strong> — Global &amp; CN endpoints with 327 official voices</li>
-      <li><strong>Offline &amp; Custom Pipe</strong> — Free macOS system voices or any local CLI (<code>stdin</code> → 24kHz PCM/WAV)</li>
-    </ul>
-  </div>
+  <section>
+    <div class="sec-head">
+      <h2 data-i18n="inst_title">Quick Install</h2>
+      <span>SETUP</span>
+    </div>
+    <div class="tabs" role="tablist">
+      <button id="tab-mac" type="button" class="active">macOS 13+</button>
+      <button id="tab-win" type="button">Windows 10 / 11</button>
+    </div>
 
-  <div class="card">
-    <h2>Install &amp; Permissions · 安装说明</h2>
-    <ul>
-      <li>Unzip and drag <code>VoxTap.app</code> into <code>/Applications</code>.</li>
-      <li>Not Apple-notarized yet: on first launch, <strong>Right-click → Open</strong>, or run <code>xattr -dr com.apple.quarantine /Applications/VoxTap.app</code>.</li>
-      <li>Enable VoxTap in <strong>System Settings → Privacy &amp; Security → Accessibility</strong>.</li>
-    </ul>
-    <p class="zh" style="margin:12px 0 0">Roadmap: xAI Grok WebSocket real-time streaming, bilingual in-app UI, and native Windows version coming soon. · Windows 版与中英文界面即将推出。</p>
-  </div>
+    <div id="panel-mac" class="install-card">
+      <ol>
+        <li data-i18n="im1">Download <strong>VoxTap-macOS-v1.1.0.zip</strong>, unzip, and drag <strong>VoxTap.app</strong> into <code>/Applications</code>.</li>
+        <li data-i18n="im2">Because the app is ad-hoc signed (not Apple-notarized yet), right-click <strong>VoxTap.app → Open</strong> on first launch, or clear quarantine in Terminal:</li>
+        <li data-i18n="im3">Grant <strong>Accessibility</strong> permission in <strong>System Settings → Privacy &amp; Security → Accessibility</strong> so VoxTap can detect your trigger key and read selected text.</li>
+      </ol>
+      <div class="cmd-box">
+        <code id="mac-cmd">xattr -dr com.apple.quarantine /Applications/VoxTap.app</code>
+        <button id="copy-cmd" class="copy-btn" type="button" data-i18n="copy">Copy</button>
+      </div>
+    </div>
+
+    <div id="panel-win" class="install-card" style="display:none">
+      <ol>
+        <li data-i18n="iw1">Download <strong>VoxTap-Windows-v1.1.0.zip</strong> and extract <strong>VoxTap.exe</strong> to any folder (single portable executable, no installer needed).</li>
+        <li data-i18n="iw2">Double-click <strong>VoxTap.exe</strong>. If Windows SmartScreen appears for an unsigned open-source binary, click <strong>More info → Run anyway</strong>.</li>
+        <li data-i18n="iw3">Click the Studio Emerald waveform icon in your system tray to configure voice engines, trigger keys, speed, or Launch at Startup.</li>
+      </ol>
+    </div>
+  </section>
 
   <footer>
-    MIT License © <a href="/">LIANG LIVE</a> · <a href="https://github.com/lianglive/voxtap">GitHub</a> · <a href="https://github.com/lianglive/voxtap/releases/latest">Releases</a>
+    <span>MIT License © <a href="/">LIANG LIVE</a></span>
+    <div class="foot-links">
+      <a href="https://github.com/lianglive/voxtap" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/lianglive/voxtap/releases/latest" target="_blank" rel="noopener">Releases</a>
+      <a href="mailto:bu@lianglive.com">bu@lianglive.com</a>
+    </div>
   </footer>
 </main>
+
+<script>
+(function(){
+  var dict = {
+    en: {
+      hero_title: "Select text. Tap once. Hear it instantly.",
+      hero_lead: "A minimalist native desktop reader built in pure Swift on macOS and pure Win32 C++ on Windows. Bring your own API key or run completely offline with zero Electron and zero telemetry.",
+      dl_mac: "Download for macOS",
+      dl_win: "Download for Windows",
+      view_src: "Source Code ↗",
+      meta_langs: "10 UI Languages · Follow System",
+      flow_kicker: "WORKFLOW",
+      step1_t: "Highlight any text",
+      step1_d: "Works across browsers, editors, PDFs, and terminals. Or press Ctrl/⌘C and tap within 8 seconds.",
+      step2_t: "Tap your trigger key once",
+      step2_d: "Default Control tap, or set any single modifier, F1–F19, or shortcut with built-in conflict checks.",
+      step3_t: "Adjust speed live, tap again to stop",
+      step3_d: "Pitch-preserving 1.00× to 2.00× playback in 0.01 increments without restarting the sentence.",
+      ui_kicker: "INTERFACE",
+      mock_test: "Test",
+      mock_sys: "System Voice (Offline)",
+      mock_key: "Trigger Key",
+      mock_speed: "Reading Speed",
+      craft_title: "Engineered for Zero Friction",
+      f1_t: "Under 1 MB Native",
+      f1_d: "Zero Electron, zero runtime downloads, zero third-party packages. Pure Swift + CoreAudio on macOS; pure Win32 C++ + WaveOut on Windows.",
+      f2_t: "Unified Shortcut & Relay",
+      f2_d: "Click one box to bind a single modifier tap or multi-key shortcut with system conflict detection, plus 8-second clipboard relay for terminals.",
+      f3_t: "Local-Only Privacy",
+      f3_d: "API keys stay strictly on your machine. Audio streams directly from your chosen provider with zero proxy server, accounts, or analytics.",
+      eng_title: "7 Built-in Voice Engines",
+      e_xai: "Official /v1/tts 24kHz PCM streaming with Eve, Ara, Rex, Sal, Leo, auto language detection, and custom voice IDs.",
+      e_oai_n: "OpenAI-Compatible & Local",
+      e_oai: "OpenAI (gpt-4o-mini-tts, tts-1), SiliconFlow, and localhost Kokoro / Edge-TTS with one-click voice & model probing.",
+      e_gem: "Streaming gemini-3.8-flash-lite-tts & gemini-3.8-flash-tts over /v1beta/interactions with all 30 official voices.",
+      e_volc_n: "Volcengine Doubao",
+      e_volc: "Dedicated Seed-TTS 3.0 (69 voices) and 2.0 (473 voices) streaming protocols with custom cloned voice ID support.",
+      e_mm: "speech-2.8-hd and turbo streaming on both Global (minimax.io) and CN (minimaxi.com) endpoints with 327 voices.",
+      e_cli_n: "Custom Command Pipe",
+      e_cli: "Pipe UTF-8 stdin to any local script or model returning 24kHz 16-bit mono PCM or WAV on stdout.",
+      e_sys_n: "System Voices (Offline)",
+      e_sys: "Free, instant, zero-setup offline playback using native macOS AVSpeechSynthesizer (10-language auto-detect) or Windows SAPI.",
+      inst_title: "Quick Install",
+      im1: "Download <strong>VoxTap-macOS-v1.1.0.zip</strong>, unzip, and drag <strong>VoxTap.app</strong> into <code>/Applications</code>.",
+      im2: "Because the app is ad-hoc signed (not Apple-notarized yet), right-click <strong>VoxTap.app → Open</strong> on first launch, or clear quarantine in Terminal:",
+      im3: "Grant <strong>Accessibility</strong> permission in <strong>System Settings → Privacy &amp; Security → Accessibility</strong> so VoxTap can detect your trigger key and read selected text.",
+      iw1: "Download <strong>VoxTap-Windows-v1.1.0.zip</strong> and extract <strong>VoxTap.exe</strong> to any folder (single portable executable, no installer needed).",
+      iw2: "Double-click <strong>VoxTap.exe</strong>. If Windows SmartScreen appears for an unsigned open-source binary, click <strong>More info → Run anyway</strong>.",
+      iw3: "Click the Studio Emerald waveform icon in your system tray to configure voice engines, trigger keys, speed, or Launch at Startup.",
+      copy: "Copy",
+      copied: "Copied"
+    },
+    zh: {
+      hero_title: "选中文字，轻点一下，即刻朗读。",
+      hero_lead: "极简原生桌面划词朗读工具。macOS 纯 Swift 编写，Windows 纯 Win32 C++ 编写，安装包均不到 1 MB，零 Electron、零追踪、支持离线或自带 API Key 直连。",
+      dl_mac: "下载 macOS 版",
+      dl_win: "下载 Windows 版",
+      view_src: "查看源码 ↗",
+      meta_langs: "内置 10 国语言 · 跟随系统",
+      flow_kicker: "三步上手",
+      step1_t: "选中任意文字",
+      step1_d: "支持浏览器、编辑器、PDF 与终端；也可以先 Ctrl/⌘C 复制，8 秒内轻点触发键直接朗读。",
+      step2_t: "轻点一次触发键",
+      step2_d: "默认单击 Control，也支持任意单键修饰键、F1–F19 或组合快捷键，内置系统冲突检测。",
+      step3_t: "实时变速，再点即停",
+      step3_d: "1.00× 至 2.00× 精度 0.01 实时变速不跑调，朗读中途拖动滑块即刻生效。",
+      ui_kicker: "界面预览",
+      mock_test: "试听",
+      mock_sys: "系统语音（免费离线）",
+      mock_key: "触发键",
+      mock_speed: "朗读语速",
+      craft_title: "为极简效率而生",
+      f1_t: "不到 1 MB 原生体积",
+      f1_d: "告别 Electron 与臃肿依赖。macOS 原生 Swift + CoreAudio，Windows 原生 Win32 C++ + WaveOut，冷启动毫秒级响应。",
+      f2_t: "统一快捷键与剪贴板接力",
+      f2_d: "一个输入框搞定单键或组合快捷键并自动防冲突，配合 8 秒复制接力，终端和不可划词界面也能顺滑朗读。",
+      f3_t: "本地隐私直连",
+      f3_d: "所有 API Key 仅保存于本机配置文件，文字直连你选择的官方或本地接口，无中转服务器、无账号体系、无埋点。",
+      eng_title: "内置 7 大语音引擎",
+      e_xai: "官方 /v1/tts 24kHz PCM 流式接口，内置 Eve / Ara / Rex / Sal / Leo，自动识别多语种并支持自定义音色 ID。",
+      e_oai_n: "OpenAI 兼容与本地服务",
+      e_oai: "支持 OpenAI、硅基流动及本机 127.0.0.1（Kokoro / Edge-TTS），支持一键探测可用模型与音色。",
+      e_gem: "走 /v1beta/interactions 流式接入 gemini-3.8-flash-lite-tts 与 flash-tts，内置全部 30 款官方音色。",
+      e_volc_n: "火山引擎 · 豆包语音",
+      e_volc: "独立适配豆包 3.0（69 款音色）与 2.0（473 款音色）流式协议，支持声音复刻音色 ID。",
+      e_mm: "支持海螺 MiniMax 国内站与国际站 speech-2.8-hd / turbo 流式接口，内置全部 327 款官方音色。",
+      e_cli_n: "自定义本地命令管道",
+      e_cli: "向任意本地脚本或模型通过 stdin 输入 UTF-8 文本，stdout 流式输出 24kHz PCM/WAV 即可朗读。",
+      e_sys_n: "系统语音（免费离线）",
+      e_sys: "零配置开箱即用，macOS 原生 AVSpeechSynthesizer（自动识别 10 国语言）与 Windows 原生 SAPI 离线朗读。",
+      inst_title: "快速安装",
+      im1: "下载 <strong>VoxTap-macOS-v1.1.0.zip</strong>，解压后将 <strong>VoxTap.app</strong> 拖入 <code>/Applications</code>（应用程序）。",
+      im2: "因尚未做苹果公证，首次打开请<strong>右键 VoxTap.app → 打开</strong>，或在终端执行以下命令解除隔离：",
+      im3: "在「<strong>系统设置 → 隐私与安全性 → 辅助功能</strong>」中勾选 VoxTap，即可在任意应用全局响应触发键。",
+      iw1: "下载 <strong>VoxTap-Windows-v1.1.0.zip</strong>，解压出单文件 <strong>VoxTap.exe</strong> 到任意文件夹即可使用（绿色免安装）。",
+      iw2: "双击运行 <strong>VoxTap.exe</strong>。如 Windows SmartScreen 弹出未签名提示，点「<strong>更多信息 → 仍要运行</strong>」。",
+      iw3: "点击右下角系统托盘的翡翠声波图标，即可配置语音引擎、触发键、语速与开机自启。",
+      copy: "复制",
+      copied: "已复制"
+    }
+  };
+
+  var currentLang = /^zh/i.test(navigator.language || "") ? "zh" : "en";
+  function applyLang(lang){
+    currentLang = lang;
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    document.getElementById("lang-en").classList.toggle("active", lang === "en");
+    document.getElementById("lang-zh").classList.toggle("active", lang === "zh");
+    var t = dict[lang];
+    document.querySelectorAll("[data-i18n]").forEach(function(el){
+      var k = el.getAttribute("data-i18n");
+      if (t[k] !== undefined) el.innerHTML = t[k];
+    });
+  }
+  document.getElementById("lang-en").onclick = function(){ applyLang("en"); };
+  document.getElementById("lang-zh").onclick = function(){ applyLang("zh"); };
+  applyLang(currentLang);
+
+  // Platform tab & primary CTA ordering
+  var isWin = /Windows/i.test(navigator.userAgent || "");
+  function showTab(os){
+    document.getElementById("tab-mac").classList.toggle("active", os === "mac");
+    document.getElementById("tab-win").classList.toggle("active", os === "win");
+    document.getElementById("panel-mac").style.display = os === "mac" ? "" : "none";
+    document.getElementById("panel-win").style.display = os === "win" ? "" : "none";
+  }
+  document.getElementById("tab-mac").onclick = function(){ showTab("mac"); };
+  document.getElementById("tab-win").onclick = function(){ showTab("win"); };
+  if (isWin) {
+    showTab("win");
+    var row = document.getElementById("cta-row");
+    var macBtn = document.getElementById("dl-mac");
+    var winBtn = document.getElementById("dl-win");
+    macBtn.classList.remove("primary");
+    winBtn.classList.add("primary");
+    row.insertBefore(winBtn, macBtn);
+  }
+
+  document.getElementById("copy-cmd").onclick = function(){
+    var btn = this;
+    var text = document.getElementById("mac-cmd").textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text);
+    }
+    btn.textContent = dict[currentLang].copied;
+    setTimeout(function(){ btn.textContent = dict[currentLang].copy; }, 1600);
+  };
+})();
+</script>
 </body>
 </html>
